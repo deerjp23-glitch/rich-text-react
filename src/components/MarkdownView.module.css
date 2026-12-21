@@ -1,0 +1,78 @@
+.root {
+  --rt-color-bg: #ffffff;
+  --rt-color-text: #1f1f1f;
+  --rt-color-text-muted: #616161;
+  --rt-color-border: #e5e5e5;
+  --rt-color-accent: #005fb8;
+  --rt-color-code-bg: #f6f6f6;
+  --rt-font-size: 15px;
+  --rt-radius: 6px;
+
+  color: var(--rt-color-text);
+  font-size: var(--rt-font-size);
+  line-height: 1.7;
+  word-break: break-word;
+}
+
+@media (prefers-color-scheme: dark) {
+  .root {
+    --rt-color-bg: #1f1f1f;
+    --rt-color-text: #e6e6e6;
+    --rt-color-text-muted: #9d9d9d;
+    --rt-color-border: #2b2b2b;
+    --rt-color-accent: #4da3ff;
+    --rt-color-code-bg: #262626;
+  }
+}
+
+.root :where(h1, h2, h3, h4, h5, h6) {
+  margin: 1.2em 0 0.6em;
+  line-height: 1.35;
+}
+
+.root :where(p, ul, ol, blockquote, table, pre) {
+  margin: 0.6em 0;
+}
+
+.root :where(a) {
+  color: var(--rt-color-accent);
+}
+
+.root :where(code) {
+  padding: 0.15em 0.35em;
+  border-radius: var(--rt-radius);
+  background: var(--rt-color-code-bg);
+  font-size: 0.9em;
+}
+
+.root :where(pre) {
+  padding: 0.8em 1em;
+  border-radius: var(--rt-radius);
+  background: var(--rt-color-code-bg);
+  overflow-x: auto;
+}
+
+.root :where(pre) :where(code) {
+  padding: 0;
+  background: none;
+}
+
+.root :where(blockquote) {
+  padding-left: 0.9em;
+  border-left: 3px solid var(--rt-color-border);
+  color: var(--rt-color-text-muted);
+}
+
+.root :where(table) {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.root :where(th, td) {
+  padding: 0.4em 0.7em;
+  border: 1px solid var(--rt-color-border);
+}
+
+.root :where(img) {
+  max-width: 100%;
+}
