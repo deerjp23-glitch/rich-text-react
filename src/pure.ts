@@ -1,3 +1,6 @@
+export { highlightCode } from './core/highlight';
+export type { HighlightResult } from './core/highlight';
+
 /** 允许放进 href / src 的协议白名单 */
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
 
@@ -12,8 +15,7 @@ const SCHEME_RE = /^[a-zA-Z][a-zA-Z0-9+.-]*:/;
  *
  * 注意：浏览器会忽略 URL 中的控制字符与空白，所以先剔除再判断协议，
  * 否则 `java\nscript:alert(1)` 这类写法可以绕过检查。
- *
- * M0 阶段仅作为纯函数提供并单测，M1 接入渲染管线。
+
  */
 export function isSafeUrl(url: string): boolean {
   // eslint-disable-next-line no-control-regex -- 必须剔除控制字符与空白，否则 `java\nscript:` 可绕过协议检查

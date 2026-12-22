@@ -1,9 +1,14 @@
+import type { CSSProperties } from 'react';
+
 /** Markdown 源码：组件唯一的数据真相 */
 export type MarkdownSource = string;
+export type MarkdownTheme = 'auto' | 'light' | 'dark';
 
 export interface MarkdownViewProps {
-  /** 要渲染的 Markdown 源码 */
   content: MarkdownSource;
-  /** 追加到根节点的自定义类名，便于套宿主样式（如 AI 对话气泡） */
   className?: string;
+  style?: CSSProperties;
+  theme?: MarkdownTheme;
+  /** 图片代理地址转换；返回值仍会经过协议检查。 */
+  transformImageUri?: (url: string) => string;
 }

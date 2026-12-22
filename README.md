@@ -7,7 +7,7 @@ AI 对话 / 文档场景的 Markdown 富文本组件：**显示为主、编辑�
 - AI 输出视为不可信输入：默认不渲染原始 HTML，链接/图片协议白名单
 - 核心不依赖任何宿主 API，可迁移到其他客户端
 
-> 当前进度：**M0 脚手架**（最小可用的只读渲染）。完整计划见 `plan.md`。
+> 当前进度：**M1 只读渲染**。流式渲染和编辑功能尚未实现；完整计划见 `plan.md`。
 
 ## 安装
 
@@ -36,12 +36,17 @@ export function Bubble({ content }: { content: string }) {
 | --- | --- | --- |
 | `content` | `string` | 要渲染的 Markdown 源码 |
 | `className` | `string?` | 追加到根节点的自定义类名 |
+| `style` | `CSSProperties?` | 根节点样式，可覆盖 `--rt-*` 变量 |
+| `theme` | `auto` / `light` / `dark` | 主题，默认 `auto` 跟随系统 |
+| `transformImageUri` | `(url: string) => string` | 图片地址转换；转换前后均检查协议 |
+
+代码块内置 Prism 常用语言高亮与复制按钮，未知语言及高亮失败时显示源码。复制功能依赖浏览器 Clipboard API 和安全上下文。原始 HTML 按文本展示；危险 URL 被拦截，外链使用 `noopener noreferrer`。
 
 ### 纯函数
 
 | 导出 | 说明 |
 | --- | --- |
-| `isSafeUrl(url)` | 链接/图片协议白名单判断（M1 接入渲染管线） |
+| `isSafeUrl(url)` | 链接/图片协议白名单判断 |
 
 ## 开发
 
@@ -59,7 +64,7 @@ pnpm demo:dev    # 本地 demo
 | 阶段 | 内容 | 状态 |
 | --- | --- | --- |
 | M0 | 脚手架 | 已完成 |
-| M1 | 只读渲染 + 安全 + 主题 | 未开始 |
+| M1 | 只读渲染 + 安全 + 主题 | 已实现 |
 | M2 | 流式渲染 | 未开始 |
 | M3 | 编辑 + 预览 + 模式切换 | 未开始 |
 | M4 | Diff 视图 | 未开始 |

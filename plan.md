@@ -242,11 +242,11 @@ import 'your-pkg/style.css';
 
 ## 6. 分阶段实施（第一阶段 = M0–M4）
 
-### M0 — 脚手架（0.5 天）
+### M0 — 脚手架
 按 §2.4 搭好：pnpm、Vite lib mode（ESM only）、tsconfig（strict + build 配置）、Vitest、ESLint、CSS Modules 入口、`demo/`、README 骨架。
 **验收**：`pnpm build` 产出 `dist/index.js` + `index.d.ts` + `style.css`；`pnpm test` / `lint` / `typecheck` 通过；demo 能跑。
 
-### M1 — 只读渲染 + 安全 + 主题（1–2 天）
+### M1 — 只读渲染 + 安全 + 主题
 react-markdown + remark-gfm + 自写安全插件；代码块（Prism + 复制按钮 + 语言标签 + 横向滚动）、表格、链接、图片；亮暗主题。
 **验收**：
 - 安全：`javascript:` 链接、`<img onerror>`、`<script>`、`data:text/html` 全部不生效；外链带 `noopener`。
@@ -254,11 +254,11 @@ react-markdown + remark-gfm + 自写安全插件；代码块（Prism + 复制按
 - 体积：基础产物 gzip 增量在预期内（react-markdown ≈ 35 KB gzip + Prism 常用语言）。
 - 样式：亮/暗两套主题无硬编码色值。
 
-### M2 — 流式渲染（1–2 天）
+### M2 — 流式渲染
 `useStreamingMarkdown` + 块级 memo + 未闭合容错。
 **验收**：用真实 token 流（10–50 token/s）回放含代码块/表格/公式/加粗的长文，**无闪烁、无报错、无半成品高亮**；流式结束后与一次性渲染结果**逐字节一致**；长文档帧率不抖动。
 
-### M3 — 编辑 + 预览 + 模式切换（2 天）
+### M3 — 编辑 + 预览 + 模式切换
 `SourceEditor`（textarea）+ `SplitView` + `Toolbar`（保存/取消/模式/字数）+ Markdown 快捷键。
 **验收**：
 - view → edit → 保存 → view，字符串**完全一致**（无往返丢失）。
@@ -267,7 +267,7 @@ react-markdown + remark-gfm + 自写安全插件；代码块（Prism + 复制按
 - 长文档切换模式滚动位置不跳。
 - 取消编辑不产生任何 `onChange`/`onSave`。
 
-### M4 — Diff 视图（1–2 天，可选但建议做）
+### M4 — Diff 视图（可选但建议做）
 **为什么排在这里**：依赖 M1 的渲染与 M3 的编辑/保存钩子，**与编辑器内核无关**；若先做编辑器内核升级（M5），diff 会跟着返工，所以先做 diff。
 **范围**：
 - `core/diff.ts`：基于 `diff`（jsdiff）先做**行级** diff，行内再做**词级**细化；可配置忽略纯空白改动。

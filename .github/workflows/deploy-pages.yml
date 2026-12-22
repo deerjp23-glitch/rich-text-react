@@ -29,6 +29,7 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      - run: pnpm test:bundle
       - run: pnpm demo:build
       - uses: actions/upload-pages-artifact@v5
         with:

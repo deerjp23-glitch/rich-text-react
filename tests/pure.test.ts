@@ -27,6 +27,14 @@ describe('isSafeUrl', () => {
     expect(isSafeUrl('file:///etc/passwd')).toBe(false);
   });
 
+  it('拒绝其他协议且允许路径、查询或锚点中的冒号', () => {
+    expect(isSafeUrl('ftp://example.com')).toBe(false);
+    expect(isSafeUrl('custom:payload')).toBe(false);
+    expect(isSafeUrl('/path/a:b')).toBe(true);
+    expect(isSafeUrl('?next=javascript:alert(1)')).toBe(true);
+    expect(isSafeUrl('#javascript:alert(1)')).toBe(true);
+  });
+
   it('拒绝夹带控制字符与空白的绕过写法', () => {
     expect(isSafeUrl('  javascript:alert(1)')).toBe(false);
     expect(isSafeUrl('java\nscript:alert(1)')).toBe(false);
