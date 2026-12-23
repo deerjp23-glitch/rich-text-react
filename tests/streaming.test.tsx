@@ -14,6 +14,19 @@ describe('M2 streaming core', () => {
     expect(blocks[1].incomplete).toBe(true);
   });
 
+  it('supports standard backtick fences and does not cross-match fence characters', () => {
+    const closed = splitMarkdownBlocks('```java\nclass Demo {}\n```');
+    expect(closed).toHaveLength(1);
+    expect(closed[0].incomplete).toBe(false);
+    const mixed = splitMarkdownBlocks('```java\nclass Demo {}\n~~~');
+    expect(mixed[0].incomplete).toBe(true);
+  });
+
+  it('requires a closing fence at least as long as the opening fence', () => {
+    const blocks = splitMarkdownBlocks('````js\nconst value = 1;\n```');
+    expect(blocks[0].incomplete).toBe(true);
+  });
+
   it('creates stable keys for unchanged blocks and different keys for changed blocks', () => {
     const first = splitMarkdownBlocks('a\n\nb');
     const second = splitMarkdownBlocks('a\n\nb changed');

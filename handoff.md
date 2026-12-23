@@ -76,3 +76,34 @@
 - **检查结果**：逐项记录命令、通过/失败/未运行及证据；区分自动检查和人工验证。
 - **未完成及风险**：关联待验证 ID、bug ID、阻塞条件。
 - **下一步**：下一阶段的具体任务和前置条件。
+
+### M3 阶段交接（2026-12-23）
+
+- **实际状态**：M3 已实现。新增 `MarkdownRichText` 组合入口、非受控 `SourceEditor`、`Toolbar` 和 CSS Modules 布局；公共类型增加 `MarkdownEditorMode` / `MarkdownRichTextProps`，统一出口已更新；demo 已改为可编辑、分屏预览和保存提示。
+- **功能范围**：view/edit/split 模式；保存触发 `onSave`（并同步调用 `onChange`），取消恢复外部 `content` 且不触发回调；编辑中父组件重渲染不覆盖 textarea；支持 Tab 两空格、无序/有序列表续行、Ctrl/Cmd+B/I/K；编辑器自动高度，分屏窄屏自动纵向布局。
+- **自动检查**：`pnpm test`：5 文件、42 项通过；`pnpm typecheck`、`pnpm lint`、`pnpm build`、`pnpm demo:build` 均通过。库产物 `dist/index.js` 684.23 kB、gzip 169.77 kB；CSS 4.24 kB、gzip 1.22 kB；demo JS 720.30 kB、gzip 219.61 kB。demo 构建仍有 Vite >500 kB 警告，未作为通过或失败条件外推。
+- **demo 浏览器验收**：2026-12-23 内置浏览器访问 `http://127.0.0.1:5173/`（Electron file-panel）：实际点击编辑、填入 `## 浏览器验证`、切换分屏、确认预览标题出现、点击保存；结果状态为“已保存 Markdown 源码”，控制台 errors 为空。首次脚本发现 demo 提示被 `onChange` 覆盖，已修复并复测通过，见 `M3-VERIFY-01`。
+- **未完成及风险**：M3 计划中的中文 IME 真正输入法上屏、长文档滚动位置保持缺少真实输入法/长页面专项验证；现有自动测试覆盖 composition 回调抑制逻辑基础，但未等同系统输入法验收。M1/M2 遗留体积预算、真实流速、安全浏览器专项仍未解决，见验证清单。
+- **下一步**：进入 M4 前先处理或明确 M1/M2 遗留验证；M4 认领 diff 视图，不把本阶段的保存回调当作 diff 实现。
+
+### M3 补修：代码围栏与自适应宽度（2026-12-23）
+
+- **实际改动**：`src/core/blocks.ts` 现在分别识别反引号和波浪线围栏，只有相同字符且闭合长度不小于开启长度才闭合；demo 示例改为标准 `\`\`\`java`；Markdown 根节点、RichText 根节点、分屏列、demo page/bubble 增加 `width: 100%`、`max-width: 100%`、`min-width: 0` 和 `box-sizing` 约束。
+- **检查结果**：新增 2 项围栏回归测试；`pnpm test` 44 项通过，`pnpm typecheck`、`pnpm lint`、`pnpm build`、`pnpm demo:build` 通过。
+- **浏览器证据**：内置浏览器打开 `http://127.0.0.1:5174/`，将 demo 代码块改为 `\`\`\`java` 后切换分屏；读取到语言标签 `java`，代码文本正常，计算宽度为 viewport 1280、page 760、bubble 720、root 672，`overflow=false`，控制台 errors 为空。
+- **遗留**：Vite 仍报告 demo JS chunk 大于 500 kB；该体积事项沿用 M1/M2 验证记录，未在本次擅自调整依赖策略。
+
+### M3 主题颜色修复（2026-12-24）
+
+- **原因**：`MarkdownRichText` 的工具栏和 `SourceEditor` 外层没有声明/继承 `--rt-*` 主题变量，预览内部虽然有主题样式，但编辑模式仍回退到浏览器默认黑色。
+- **修复**：在 `src/components/MarkdownRichText.module.css` 的组合根节点声明浅色默认变量、`data-theme='dark'` 覆盖和 `prefers-color-scheme` 的 auto 覆盖，并设置根文字/背景色；工具栏、textarea、按钮因此统一继承。
+- **检查**：`pnpm test` 45 项通过；`pnpm typecheck`、`pnpm lint`、`pnpm build`、`pnpm demo:build` 通过。内置浏览器实际切换浅色/深色：浅色 `shell/rich/title = rgb(31,31,31)`；深色 `shell = rgb(240,240,240)`、`rich = rgb(230,230,230)`；深色编辑器文字 `rgb(230,230,230)`、背景 `rgb(31,31,31)`；console errors 为空。
+- **遗留**：Vite >500 kB chunk 警告仍沿用已有体积验证记录。
+
+### M3 浅色模式补修（2026-12-24）
+
+- **背景**：用户报告选择“浅色”后整页仍为深色；本环境未能复现整页深色，已登记 `BUG-001`。
+- **实际改动**：`src/components/MarkdownView.module.css`、`src/components/MarkdownRichText.module.css`、`demo/demo.css` 增加显式 `[data-theme='light']` 选择器并声明 `color-scheme`（浅色 light，深色与 auto-dark 为 dark）；新增 `tests/theme-css.test.ts` 与 `tests/node-fs.d.ts`。
+- **检查结果**：`pnpm test` 6 文件 51 项通过；`pnpm typecheck`、`pnpm lint`、`pnpm build`、`pnpm demo:build` 通过。
+- **浏览器证据**：内置浏览器（系统深色）实测浅色 `shell bg rgb(245,245,245)` / `root bg rgb(255,255,255)` / `color-scheme: light`，深色 `color-scheme: dark`，auto 走系统深色，console 无 warn/error。
+- **未完成**：用户 Chrome 环境中的整页深色现象未复现、未验证；关联 `BUG-001`、`M3-VERIFY-04`。

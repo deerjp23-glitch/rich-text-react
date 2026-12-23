@@ -14,8 +14,21 @@ function hash(value: string): string {
   return (result >>> 0).toString(36);
 }
 
-function isFenceLine(line: string): boolean {
-  return /^\s{0,3}(`{3,}|~{3,})(?:.*)?$/.test(line);
+interface FenceMarker {
+  character: string;
+  length: number;
+}
+
+function getFenceMarker(line: string): FenceMarker | null {
+  const match = /^\s{0,3}(`{3,}|~{3,})(?:.*)?$/.exec(line);
+  if (!match) return null;
+  const marker = match[1];
+  return { character: marker[0], length: marker.length };
+}
+
+function closesFence(line: string, opening: FenceMarker): boolean {
+  const marker = getFenceMarker(line);
+  return marker !== null && marker.character === opening.character && marker.length >= opening.length;
 }
 
 /** Split Markdown at blank lines while keeping fenced code in one block. */
@@ -24,18 +37,20 @@ export function splitMarkdownBlocks(source: string): MarkdownBlock[] {
   const lines = source.split("\n");
   const blocks: string[] = [];
   let current: string[] = [];
-  let fenced = false;
+  let openingFence: FenceMarker | null = null;
   const flush = () => {
     if (current.length > 0) blocks.push(current.join("\n"));
     current = [];
   };
   for (const line of lines) {
-    if (line.trim() === "" && !fenced) { flush(); continue; }
+    if (line.trim() === "" && openingFence === null) { flush(); continue; }
     current.push(line);
-    if (isFenceLine(line)) fenced = !fenced;
+    const marker = getFenceMarker(line);
+    if (openingFence === null && marker !== null) openingFence = marker;
+    else if (openingFence !== null && closesFence(line, openingFence)) openingFence = null;
   }
   flush();
-  const lastIsIncomplete = fenced && blocks.length > 0;
+  const lastIsIncomplete = openingFence !== null && blocks.length > 0;
   return blocks.map((content, index) => ({ index, content, key: `${index}-${hash(content)}`, incomplete: lastIsIncomplete && index === blocks.length - 1 }));
 }
 

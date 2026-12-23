@@ -1,4 +1,6 @@
-.root {
+.root,
+.root[data-theme='light'] {
+  color-scheme: light;
   --rt-color-bg: #fff;
   --rt-color-text: #1f1f1f;
   --rt-color-text-muted: #616161;
@@ -13,9 +15,14 @@
   color: var(--rt-color-text);
   font-size: var(--rt-font-size);
   line-height: 1.7;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
 .root[data-theme='dark'] {
+  color-scheme: dark;
   --rt-color-bg: #1f1f1f;
   --rt-color-text: #e6e6e6;
   --rt-color-text-muted: #b0b0b0;
@@ -28,6 +35,7 @@
 }
 @media (prefers-color-scheme: dark) {
   .root[data-theme='auto'] {
+    color-scheme: dark;
     --rt-color-bg: #1f1f1f;
     --rt-color-text: #e6e6e6;
     --rt-color-text-muted: #b0b0b0;

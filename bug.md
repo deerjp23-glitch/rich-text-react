@@ -1,6 +1,6 @@
 # 缺陷与回归记录
 
-用于记录已确认缺陷及其修复历史；尚未确认是否为缺陷的线索放在 [handoff.md](handoff.md)。总体验收见 [plan.md](plan.md)。此文件目前没有经过本次核实的新缺陷记录。
+用于记录已确认缺陷及其修复历史；尚未确认是否为缺陷的线索放在 [handoff.md](handoff.md)。总体验收见 [plan.md](plan.md)。当前登记 1 条缺陷：BUG-001（浅色模式主题不完整，用户环境整页深色现象未复现）。
 
 ## 使用规则
 
@@ -13,7 +13,28 @@
 
 ## 当前缺陷
 
-暂无已登记记录；不代表项目不存在缺陷。
+### BUG-001：浅色模式下主题不完整，原生控件与滚动条仍跟随系统深色
+
+- **状态 / 严重程度**：待验证（修复已落地，用户环境复现未确认）；影响浅色模式可用性，中等。
+- **发现信息**：2026-12-24，M3 阶段，当前未提交工作区（基线 `79be854`）；用户截图显示主题选择为“浅色”但整页仍为深色；环境为用户自己的 Chrome（浏览器版本未提供）。
+- **复现前提与步骤**：
+  1. `pnpm demo:dev`，打开 demo 页面。
+  2. 主题下拉选择“浅色”。
+  3. 观察页面、气泡、工具栏、编辑器、下拉框与滚动条颜色。
+- **预期结果 / 实际结果**：
+  - 预期：选择“浅色”后页面与组件全部使用浅色，原生控件（下拉框、textarea、滚动条、焦点环）也随所选主题。
+  - 实际（本次可复现部分）：`getComputedStyle` 读取 `color-scheme` 为 `normal`，即原生控件与滚动条仍跟随操作系统深色；浅色只由 `.root` 基础规则提供，没有 `[data-theme='light']` 显式规则，浅色结果依赖声明顺序。
+  - 实际（用户截图部分，未能在本环境复现）：选择“浅色”后整页仍为深色。本环境（内置浏览器 Electron file-panel，系统 `prefers-color-scheme: dark`）在 dev 与 `pnpm demo:build` 产物中实测，选择“浅色”后 `page-shell` 背景 `rgb(245,245,245)`、组件根 `rgb(255,255,255)`、文字 `rgb(31,31,31)`，未出现整页深色。
+- **影响范围**：`src/components/MarkdownView.module.css`、`src/components/MarkdownRichText.module.css`、`demo/demo.css` 的主题变量；所有 `theme="light"` 使用方；原生控件与滚动条外观。
+- **根因**：
+  - 已证实：主题变量只在基础规则和 `[data-theme='dark']` / auto media query 中声明，缺少 `[data-theme='light']` 显式规则；三个文件均未声明 `color-scheme`，因此原生控件与滚动条不随所选主题变化。
+  - 待调查：用户截图中整页深色的原因未确认。候选假设（均未验证）：浏览器强制深色/自动深色扩展、用户页面为修复前的旧页面或旧 CSS、用户环境 `data-theme` 未按预期更新。不能据此认定已修复用户所见现象。
+- **修复**：三个 CSS 文件的浅色选择器改为 `.root, .root[data-theme='light']`（demo 为 `.page-shell, .page-shell[data-theme='light']`）并声明 `color-scheme: light`；深色与 `prefers-color-scheme: dark` 的 auto 规则声明 `color-scheme: dark`。未提交，未改动组件逻辑。
+- **回归测试**：新增 `tests/theme-css.test.ts`（6 项，读取三个 CSS 文件断言显式浅色选择器与 light/dark 的 `color-scheme`），并新增 `tests/node-fs.d.ts` 声明 `node:fs` 读取类型。命令与结果：`pnpm test` 6 文件 51 项通过；`pnpm typecheck`、`pnpm lint`、`pnpm build`、`pnpm demo:build` 通过。
+- **其他检查与遗留风险**：内置浏览器复测：浅色 `color-scheme: light`（shell 与组件根）、深色 `dark`、auto 在系统深色下 `dark`，console 无 warn/error。未在用户自己的 Chrome 中验证；未验证浏览器强制深色场景；滚动条外观未在真实 Chrome 中截图确认。
+- **事件历史**：
+  - 2026-12-24：用户报告并提供截图，登记 BUG-001。
+  - 2026-12-24：本环境复现 `color-scheme: normal` 与缺少显式浅色规则；完成修复、回归测试与内置浏览器验证；用户截图中的整页深色现象未复现，状态保持“待验证”。
 
 ## 缺陷模板
 
@@ -29,3 +50,19 @@
 - **回归测试**：测试路径、命令、结果；无法自动化时写明原因和手工步骤。
 - **其他检查与遗留风险**：命令及通过/失败/未运行，未覆盖场景及原因。
 - **事件历史**：按时间追加发现、修复、验证、重开及再次修复记录，保留历史。
+
+## M3 回归记录
+
+- 2026-12-23 首次 demo 浏览器脚本在分屏预览中能读到编辑后的源码，但保存后状态仍显示“正在编辑，保存后生效”。证实原因为 demo 同时传入 `onSave` 与 `onChange`，保存流程中 `onChange` 的提示更新覆盖了 `save` 的“已保存”提示；组件源码和预览数据未丢失。
+- 修复：移除 demo 对 `onChange` 的提示副作用，仅由 `onSave` 更新保存状态；随后 `pnpm test && pnpm typecheck && pnpm lint && pnpm build && pnpm demo:build` 全部通过，浏览器复测状态为“已保存 Markdown 源码”，console errors 为空。该问题未登记为产品缺陷，作为本阶段 demo 回归事件保留。
+
+## M3 补修回归
+
+- 2026-12-23：确认此前问题不是 AI 输出格式必须不同，而是 demo 示例选择了波浪线，且块切分逻辑未区分两类围栏。修复为按字符类型和开启长度匹配，并将 demo 改为 `\`\`\`java`。
+- 2026-12-23：确认宽度问题通过根节点、分屏 pane、demo 容器的 `width/max-width/min-width/box-sizing` 约束修复；浏览器实测无横向溢出。
+
+
+## M3 主题颜色回归
+
+- 2026-12-24：确认问题根因是组合入口外层没有主题变量，导致工具栏和 textarea 使用默认颜色；不是浅色/深色选择器没有更新。
+- 2026-12-24：补充根节点主题变量和回归测试，自动检查及浏览器实际 computed style 均通过。

@@ -15,3 +15,12 @@ export interface MarkdownViewProps {
   streaming?: boolean;
   throttleMs?: number;
 }
+
+export type MarkdownEditorMode = 'view' | 'edit' | 'split';
+
+export interface MarkdownRichTextProps extends MarkdownViewProps {
+  editable?: boolean;
+  mode?: MarkdownEditorMode;
+  onChange?: (next: MarkdownSource) => void;
+  onSave?: (next: MarkdownSource) => void;
+}

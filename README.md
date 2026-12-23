@@ -7,7 +7,13 @@ AI 对话 / 文档场景的 Markdown 富文本组件：**显示为主、编辑�
 - AI 输出视为不可信输入：默认不渲染原始 HTML，链接/图片协议白名单
 - 核心不依赖任何宿主 API，可迁移到其他客户端
 
-> 当前进度：**M2 流式渲染**。编辑和 diff 功能尚未实现；完整计划见 `plan.md`。
+> 当前进度：**M3 编辑 + 预览 + 模式切换**。Diff 功能尚未实现；完整计划见 `plan.md`。
+
+M3 提供 `<MarkdownRichText editable />`：源码编辑使用非受控 textarea，保存才触发 `onSave`，取消恢复原文；支持预览、编辑、分屏、Tab 缩进、列表续行以及 Ctrl/Cmd+B/I/K 快捷键。编辑期间父组件更新不会覆盖 textarea。
+
+```tsx
+<MarkdownRichText content={md} editable onChange={setDraft} onSave={persist} />
+``` 
 
 ## 安装
 
@@ -66,5 +72,5 @@ pnpm demo:dev    # 本地 demo
 | M0 | 脚手架 | 已完成 |
 | M1 | 只读渲染 + 安全 + 主题 | 已实现 |
 | M2 | 流式渲染 | 已实现，自动验收通过；真实流速与浏览器帧率待验证 |
-| M3 | 编辑 + 预览 + 模式切换 | 未开始 |
+| M3 | 编辑 + 预览 + 模式切换 | 已完成，自动与 demo 浏览器验收通过 | 
 | M4 | Diff 视图 | 未开始 |
