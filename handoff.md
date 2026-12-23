@@ -16,6 +16,13 @@
 - **2026-12-22 补充检查**：`pnpm test` 31 项通过，`pnpm typecheck`、`pnpm lint`、`pnpm test:bundle`、`pnpm demo:build` 均通过；`test:bundle` 已加入 Pages workflow，远端 CI 尚未运行。`pnpm install --frozen-lockfile` 因 esbuild 脚本审批失败；使用 `--ignore-scripts --allow-build=!esbuild` 后成功，当前平台 esbuild 可执行；干净环境跨平台安装未验证。
 - **下一步**：确认体积预算，后续浏览器安全验收并记录具体证据；按 `plan.md` 进入 M2 时独立验收真实流速及流式结束结果一致性。
 
+### M2 阶段交接（2026-12-23）
+
+- **实际改动**：`src/core/blocks.ts` 顶层块切分与稳定 key；`src/hooks/useStreamingMarkdown.ts` 节流 hook；`src/components/StreamingMarkdownView.tsx` 块级 memo；`MarkdownView` 增加 `streaming` / `throttleMs`；接入 `remark-math`、`rehype-katex`、`katex`；新增 `tests/streaming.test.tsx`。
+- **自动检查**：`pnpm test`：4 文件、37 项通过；`pnpm typecheck`、`pnpm lint`、`pnpm build`、`pnpm demo:build` 均通过。构建产物 `dist/index.js` 678.48 kB、gzip 168.01 kB；demo JS 716.18 kB、gzip 218.31 kB，并出现 Vite >500 kB 警告。
+- **未完成及风险**：公式依赖使库产物显著增大，计划中的体积预算尚未明确，不能判定达标；真实 token 流回放、浏览器视觉/帧率检查未执行。关联 `M2-VERIFY-01`、`M0-VERIFY-01`。
+- **下一步**：先确认公式依赖的体积预算与是否需可选化，再完成真实流速与浏览器验收；之后进入 M3。
+
 ## M1 待跟进
 
 ### M0-VERIFY-01：构建产物体积与组成

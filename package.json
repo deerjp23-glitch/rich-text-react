@@ -42,9 +42,12 @@
   },
   "packageManager": "pnpm@12.21.0",
   "dependencies": {
+    "katex": "^0.19.1",
     "prismjs": "^1.30.0",
     "react-markdown": "^10.1.0",
-    "remark-gfm": "^4.0.1"
+    "rehype-katex": "^7.0.1",
+    "remark-gfm": "^4.0.1",
+    "remark-math": "^6.0.0"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

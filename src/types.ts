@@ -11,4 +11,7 @@ export interface MarkdownViewProps {
   theme?: MarkdownTheme;
   /** 图片代理地址转换；返回值仍会经过协议检查。 */
   transformImageUri?: (url: string) => string;
+  /** Coalesce token updates while true; final content is rendered without transformation. */
+  streaming?: boolean;
+  throttleMs?: number;
 }

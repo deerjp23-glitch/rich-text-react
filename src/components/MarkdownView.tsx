@@ -1,7 +1,11 @@
 import { isValidElement, useState } from 'react';
+import { useStreamingMarkdown } from '../hooks/useStreamingMarkdown';
+import { StreamingMarkdownView } from './StreamingMarkdownView';
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import Markdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import remarkMath from 'remark-math';
+import rehypeKatex from 'rehype-katex';
 import { highlightCode, isSafeUrl } from '../pure';
 import styles from './MarkdownView.module.css';
 import type { MarkdownViewProps } from '../types';
@@ -28,10 +32,13 @@ function CodeBlock({ children }: { children?: ReactNode }) {
 }
 
 /** 只读 Markdown 渲染；原始 HTML 不作为 HTML 执行。 */
-export function MarkdownView({ content, className, style, theme = 'auto', transformImageUri }: MarkdownViewProps) {
+export function MarkdownFragment({ content, className, style, theme = 'auto', transformImageUri, incomplete = false }: MarkdownViewProps & { incomplete?: boolean }) {
+  if (incomplete) {
+    return <div className={[styles.root, className].filter(Boolean).join(' ')} style={style} data-theme={theme}><pre>{content}</pre></div>;
+  }
   return (
     <div className={[styles.root, className].filter(Boolean).join(' ')} style={style} data-theme={theme}>
-      <Markdown remarkPlugins={[remarkGfm]} urlTransform={(url) => url} components={{
+      <Markdown remarkPlugins={[remarkGfm, remarkMath]} rehypePlugins={[rehypeKatex]} urlTransform={(url) => url} components={{
         a: ({ node: _node, href = '', children, ...props }) => {
           const blocked = !isSafeUrl(href);
           // 浏览器忽略 URL 中的控制字符；外链判断必须采用相同的规范化方式。
@@ -52,6 +59,12 @@ export function MarkdownView({ content, className, style, theme = 'auto', transf
       }}>{content}</Markdown>
     </div>
   );
+}
+
+export function MarkdownView({ content, streaming = false, throttleMs = 60, ...props }: MarkdownViewProps) {
+  const result = useStreamingMarkdown(content, { streaming, throttleMs });
+  if (streaming) return <StreamingMarkdownView content={result.content} {...props} />;
+  return <MarkdownFragment content={content} {...props} />;
 }
 
 export default MarkdownView;

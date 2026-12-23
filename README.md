@@ -7,7 +7,7 @@ AI 对话 / 文档场景的 Markdown 富文本组件：**显示为主、编辑�
 - AI 输出视为不可信输入：默认不渲染原始 HTML，链接/图片协议白名单
 - 核心不依赖任何宿主 API，可迁移到其他客户端
 
-> 当前进度：**M1 只读渲染**。流式渲染和编辑功能尚未实现；完整计划见 `plan.md`。
+> 当前进度：**M2 流式渲染**。编辑和 diff 功能尚未实现；完整计划见 `plan.md`。
 
 ## 安装
 
@@ -40,7 +40,7 @@ export function Bubble({ content }: { content: string }) {
 | `theme` | `auto` / `light` / `dark` | 主题，默认 `auto` 跟随系统 |
 | `transformImageUri` | `(url: string) => string` | 图片地址转换；转换前后均检查协议 |
 
-代码块内置 Prism 常用语言高亮与复制按钮，未知语言及高亮失败时显示源码。复制功能依赖浏览器 Clipboard API 和安全上下文。原始 HTML 按文本展示；危险 URL 被拦截，外链使用 `noopener noreferrer`。
+代码块内置 Prism 常用语言高亮与复制按钮，未知语言及高亮失败时显示源码。流式模式下，未闭合围栏按纯文本显示，闭合后才高亮；公式使用 `remark-math` + `rehype-katex` 同步渲染。使用公式时请自行引入 `katex/dist/katex.min.css`。复制功能依赖浏览器 Clipboard API 和安全上下文。原始 HTML 按文本展示；危险 URL 被拦截，外链使用 `noopener noreferrer`。
 
 ### 纯函数
 
@@ -65,6 +65,6 @@ pnpm demo:dev    # 本地 demo
 | --- | --- | --- |
 | M0 | 脚手架 | 已完成 |
 | M1 | 只读渲染 + 安全 + 主题 | 已实现 |
-| M2 | 流式渲染 | 未开始 |
+| M2 | 流式渲染 | 已实现，自动验收通过；真实流速与浏览器帧率待验证 |
 | M3 | 编辑 + 预览 + 模式切换 | 未开始 |
 | M4 | Diff 视图 | 未开始 |
